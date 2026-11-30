@@ -1,0 +1,25 @@
+name: Validate content
+
+on:
+  pull_request:
+    branches:
+      - master
+      - lab
+
+permissions:
+  contents: read
+
+jobs:
+  validate-content:
+    name: Validate content IDs and hash codes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request and base branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate changed content
+        env:
+          CI_MR_TARGET_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: bash scripts/validate_content.sh
