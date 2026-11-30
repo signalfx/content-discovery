@@ -2,15 +2,16 @@
   "chartExports" : [ {
     "chart" : {
       "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
       "created" : 0,
       "creator" : null,
       "customProperties" : { },
-      "description" : "",
+      "description" : "Total garbage collections per second across all generations and app instances.",
       "id" : "FjxSh4zAYAA",
       "importOf" : "FilWkLGAIAI",
       "lastUpdated" : 0,
       "lastUpdatedBy" : null,
-      "name" : "GC collections",
+      "name" : "GC collection rate",
       "options" : {
         "areaChartOptions" : {
           "showDataMarkers" : false
@@ -18,7 +19,7 @@
         "axes" : [ {
           "highWatermark" : null,
           "highWatermarkLabel" : null,
-          "label" : "Count",
+          "label" : "collections/sec",
           "lowWatermark" : null,
           "lowWatermarkLabel" : null,
           "max" : null,
@@ -52,7 +53,7 @@
           "noDataMessage" : "Currently, no data is available for this chart."
         },
         "onChartLegendOptions" : {
-          "dimensionInLegend" : "generation",
+          "dimensionInLegend" : "sf_service",
           "showLegend" : true
         },
         "programOptions" : {
@@ -62,17 +63,17 @@
           "timezone" : null
         },
         "publishLabelOptions" : [ {
-          "displayName" : "Collections count",
-          "label" : "C",
+          "displayName" : "GC collections/sec",
+          "label" : "A",
           "paletteIndex" : null,
-          "plotType" : "ColumnChart",
+          "plotType" : null,
           "valuePrefix" : null,
           "valueSuffix" : null,
           "valueUnit" : null,
           "yAxis" : 0
         } ],
         "showEventLines" : false,
-        "stacked" : true,
+        "stacked" : false,
         "time" : {
           "range" : 900000,
           "rangeEnd" : 0,
@@ -82,7 +83,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "C = data('process.runtime.dotnet.gc.collections.count', filter=filter('sf_environment', '*') and filter('sf_service', '*')).publish(label='C')",
+      "programText" : "A = data('process.runtime.dotnet.gc.collections.count',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nB = data('dotnet.gc.collections',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nunion(A, B).sum(by=['sf_environment', 'sf_service']).publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -110,15 +111,16 @@
   }, {
     "chart" : {
       "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
       "created" : 0,
       "creator" : null,
       "customProperties" : { },
-      "description" : "",
+      "description" : "Shows managed heap allocation rate and the percentage of time spent paused by GC.",
       "id" : "FjxSiBzAcAA",
       "importOf" : "FilcdeBAEAA",
       "lastUpdated" : 0,
       "lastUpdatedBy" : null,
-      "name" : "Application activity",
+      "name" : "Allocation rate and GC pause",
       "options" : {
         "areaChartOptions" : {
           "showDataMarkers" : false
@@ -141,7 +143,7 @@
           "min" : null
         } ],
         "axisPrecision" : null,
-        "colorBy" : "Dimension",
+        "colorBy" : "Metric",
         "defaultPlotType" : "LineChart",
         "eventPublishLabelOptions" : [ ],
         "histogramChartOptions" : {
@@ -160,7 +162,7 @@
           "noDataMessage" : "Currently, no data is available for this chart."
         },
         "onChartLegendOptions" : {
-          "dimensionInLegend" : "sf_metric",
+          "dimensionInLegend" : "sf_service",
           "showLegend" : true
         },
         "programOptions" : {
@@ -172,7 +174,7 @@
         "publishLabelOptions" : [ {
           "displayName" : "Allocation rate",
           "label" : "A",
-          "paletteIndex" : 7,
+          "paletteIndex" : null,
           "plotType" : null,
           "valuePrefix" : null,
           "valueSuffix" : null,
@@ -181,12 +183,12 @@
         }, {
           "displayName" : "Time in GC pause %",
           "label" : "B",
-          "paletteIndex" : 4,
-          "plotType" : "AreaChart",
-          "valuePrefix" : "",
-          "valueSuffix" : "",
+          "paletteIndex" : null,
+          "plotType" : null,
+          "valuePrefix" : null,
+          "valueSuffix" : null,
           "valueUnit" : null,
-          "yAxis" : 0
+          "yAxis" : 1
         } ],
         "showEventLines" : false,
         "stacked" : false,
@@ -199,7 +201,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.gc.allocations.size', filter=filter('sf_environment', '*') and filter('sf_service', '*')).publish(label='A')\nB = data('process.runtime.dotnet.gc.pause.time', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='rate').scale(0.1).publish(label='B')",
+      "programText" : "A = data('process.runtime.dotnet.gc.allocations.size',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nB = data('dotnet.gc.heap.total_allocated',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nunion(A, B).sum(by=['sf_environment', 'sf_service']).publish(label='A')\n\nC = data('process.runtime.dotnet.gc.pause.time',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate').scale(0.1)\nD = data('dotnet.gc.pause.time',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate').scale(100)\nunion(C, D).sum(by=['sf_environment', 'sf_service']).publish(label='B')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -227,15 +229,16 @@
   }, {
     "chart" : {
       "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
       "created" : 0,
       "creator" : null,
       "customProperties" : { },
-      "description" : "",
+      "description" : "Compares committed GC memory with heap size after the latest garbage collection",
       "id" : "FjxSihwAgAM",
       "importOf" : "FilWW74AEAA",
       "lastUpdated" : 0,
       "lastUpdatedBy" : null,
-      "name" : "Heap usage",
+      "name" : "Managed GC memory",
       "options" : {
         "areaChartOptions" : {
           "showDataMarkers" : false
@@ -287,22 +290,40 @@
           "timezone" : null
         },
         "publishLabelOptions" : [ {
-          "displayName" : "Committed memory size",
-          "label" : "A",
-          "paletteIndex" : 2,
+          "displayName" : "Committed memory (.NET 8)",
+          "label" : "Committed memory (.NET 8)",
+          "paletteIndex" : null,
           "plotType" : null,
           "valuePrefix" : null,
           "valueSuffix" : null,
-          "valueUnit" : "Byte",
+          "valueUnit" : null,
           "yAxis" : 0
         }, {
-          "displayName" : "Total objects size",
-          "label" : "B",
-          "paletteIndex" : 7,
+          "displayName" : "Committed memory (.NET 9+)",
+          "label" : "Committed memory (.NET 9+)",
+          "paletteIndex" : null,
           "plotType" : null,
           "valuePrefix" : null,
           "valueSuffix" : null,
-          "valueUnit" : "Byte",
+          "valueUnit" : null,
+          "yAxis" : 0
+        }, {
+          "displayName" : "Heap size (.NET 8)",
+          "label" : "Heap size (.NET 8)",
+          "paletteIndex" : null,
+          "plotType" : null,
+          "valuePrefix" : null,
+          "valueSuffix" : null,
+          "valueUnit" : null,
+          "yAxis" : 0
+        }, {
+          "displayName" : "Heap size (.NET 9+)",
+          "label" : "Heap size (.NET 9+)",
+          "paletteIndex" : null,
+          "plotType" : null,
+          "valuePrefix" : null,
+          "valueSuffix" : null,
+          "valueUnit" : null,
           "yAxis" : 0
         } ],
         "showEventLines" : false,
@@ -316,7 +337,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.gc.committed_memory.size', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').publish(label='A')\nB = data('process.runtime.dotnet.gc.objects.size', filter=filter('sf_service', '*') and filter('sf_environment', '*'), rollup='average').publish(label='B')",
+      "programText" : "A = data('process.runtime.dotnet.gc.committed_memory.size', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').sum(by=['sf_environment', 'sf_service']).publish(label='Committed memory (.NET 8)')\nB = data('dotnet.gc.last_collection.memory.committed_size', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').sum(by=['sf_environment', 'sf_service']).publish(label='Committed memory (.NET 9+)')\nC = data('process.runtime.dotnet.gc.heap.size', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').sum(by=['sf_environment', 'sf_service']).publish(label='Heap size (.NET 8)')\nD = data('dotnet.gc.last_collection.heap.size', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').sum(by=['sf_environment', 'sf_service']).publish(label='Heap size (.NET 9+)')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -4016,14 +4037,15 @@
   }, {
     "chart" : {
       "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
       "created" : 0,
       "creator" : null,
       "customProperties" : { },
-      "description" : "",
+      "description" : "Percentage of managed GC heap occupied by fragmentation.",
       "id" : "FlqYMZvAgAA",
       "lastUpdated" : 0,
       "lastUpdatedBy" : null,
-      "name" : "GC heap sizes",
+      "name" : "GC heap fragmentation (%)",
       "options" : {
         "areaChartOptions" : {
           "showDataMarkers" : false
@@ -4031,7 +4053,7 @@
         "axes" : [ {
           "highWatermark" : null,
           "highWatermarkLabel" : null,
-          "label" : "Size",
+          "label" : "heap fragmentation (%)",
           "lowWatermark" : null,
           "lowWatermarkLabel" : null,
           "max" : null,
@@ -4065,7 +4087,7 @@
           "noDataMessage" : "Currently, no data is available for this chart."
         },
         "onChartLegendOptions" : {
-          "dimensionInLegend" : "generation",
+          "dimensionInLegend" : "sf_service",
           "showLegend" : true
         },
         "programOptions" : {
@@ -4075,17 +4097,17 @@
           "timezone" : null
         },
         "publishLabelOptions" : [ {
-          "displayName" : "Heap size",
+          "displayName" : "GC heap fragmentation",
           "label" : "A",
           "paletteIndex" : null,
           "plotType" : null,
-          "valuePrefix" : null,
-          "valueSuffix" : null,
+          "valuePrefix" : "",
+          "valueSuffix" : "",
           "valueUnit" : null,
           "yAxis" : 0
         } ],
         "showEventLines" : false,
-        "stacked" : true,
+        "stacked" : false,
         "time" : {
           "range" : 900000,
           "rangeEnd" : 0,
@@ -4095,21 +4117,23 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.gc.heap.size', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').publish(label='A')",
+      "programText" : "A = data('process.runtime.dotnet.gc.heap.fragmentation.size',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='average')\nB = data('dotnet.gc.last_collection.heap.fragmentation.size',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='average')\nC = data('process.runtime.dotnet.gc.heap.size',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='average')\nD = data('dotnet.gc.last_collection.heap.size',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='average')\n\nE = union(A, B).sum(by=['sf_environment', 'sf_service'])\nF = union(C, D).sum(by=['sf_environment', 'sf_service'])\n(E / F * 100).publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
   }, {
     "chart" : {
       "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
       "created" : 0,
       "creator" : null,
       "customProperties" : { },
-      "description" : "",
-      "id" : "FlqYa-FAcAI",
+      "description" : "Full Gen 2 garbage collections per second across service instances.",
+      "id" : "HYC7vWEAgAE",
+      "importOf" : "FilWkLGAIAI",
       "lastUpdated" : 0,
       "lastUpdatedBy" : null,
-      "name" : "GC pause time",
+      "name" : "Gen 2 GC collection rate",
       "options" : {
         "areaChartOptions" : {
           "showDataMarkers" : false
@@ -4117,7 +4141,7 @@
         "axes" : [ {
           "highWatermark" : null,
           "highWatermarkLabel" : null,
-          "label" : "Duration",
+          "label" : "collections/sec",
           "lowWatermark" : null,
           "lowWatermarkLabel" : null,
           "max" : null,
@@ -4151,8 +4175,8 @@
           "noDataMessage" : "Currently, no data is available for this chart."
         },
         "onChartLegendOptions" : {
-          "dimensionInLegend" : null,
-          "showLegend" : false
+          "dimensionInLegend" : "sf_service",
+          "showLegend" : true
         },
         "programOptions" : {
           "disableSampling" : false,
@@ -4161,93 +4185,7 @@
           "timezone" : null
         },
         "publishLabelOptions" : [ {
-          "displayName" : "process.runtime.dotnet.gc.duration",
-          "label" : "A",
-          "paletteIndex" : null,
-          "plotType" : null,
-          "valuePrefix" : null,
-          "valueSuffix" : null,
-          "valueUnit" : "Millisecond",
-          "yAxis" : 0
-        } ],
-        "showEventLines" : false,
-        "stacked" : false,
-        "time" : {
-          "range" : 900000,
-          "rangeEnd" : 0,
-          "type" : "relative"
-        },
-        "type" : "TimeSeriesChart",
-        "unitPrefix" : "Metric"
-      },
-      "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.gc.duration', filter=filter('sf_service', '*') and filter('sf_environment', '*')).sum(by=['sf_service', 'sf_environment']).scale(0.000001).publish(label='A')",
-      "relatedDetectorIds" : [ ],
-      "tags" : [ ]
-    }
-  }, {
-    "chart" : {
-      "autoDetectRelatedDetectorIds" : [ ],
-      "created" : 0,
-      "creator" : null,
-      "customProperties" : { },
-      "description" : "",
-      "id" : "FlqY4_YAgBE",
-      "lastUpdated" : 0,
-      "lastUpdatedBy" : null,
-      "name" : "Monitor lock contention",
-      "options" : {
-        "areaChartOptions" : {
-          "showDataMarkers" : false
-        },
-        "axes" : [ {
-          "highWatermark" : null,
-          "highWatermarkLabel" : null,
-          "label" : "Count",
-          "lowWatermark" : null,
-          "lowWatermarkLabel" : null,
-          "max" : null,
-          "min" : null
-        }, {
-          "highWatermark" : null,
-          "highWatermarkLabel" : null,
-          "label" : "",
-          "lowWatermark" : null,
-          "lowWatermarkLabel" : null,
-          "max" : null,
-          "min" : null
-        } ],
-        "axisPrecision" : null,
-        "colorBy" : "Dimension",
-        "defaultPlotType" : "ColumnChart",
-        "eventPublishLabelOptions" : [ ],
-        "histogramChartOptions" : {
-          "colorThemeIndex" : 16
-        },
-        "includeZero" : false,
-        "legendOptions" : {
-          "fields" : null
-        },
-        "lineChartOptions" : {
-          "showDataMarkers" : false
-        },
-        "noDataOptions" : {
-          "linkText" : null,
-          "linkUrl" : null,
-          "noDataMessage" : "Currently, no data is available for this chart."
-        },
-        "onChartLegendOptions" : {
-          "dimensionInLegend" : null,
-          "showLegend" : false
-        },
-        "programOptions" : {
-          "disableSampling" : false,
-          "maxDelay" : 0,
-          "minimumResolution" : 0,
-          "timezone" : null
-        },
-        "publishLabelOptions" : [ {
-          "displayName" : "process.runtime.dotnet.monitor.lock_contention.count",
+          "displayName" : "Gen 2 GC collection rate",
           "label" : "A",
           "paletteIndex" : null,
           "plotType" : null,
@@ -4267,13 +4205,188 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.monitor.lock_contention.count', filter=filter('sf_environment', '*') and filter('sf_service', '*')).publish(label='A')",
+      "programText" : "A = data('process.runtime.dotnet.gc.collections.count',\n    filter=filter('sf_environment', '*') and\n           filter('sf_service', '*') and\n           filter('generation', 'gen2'),\n    rollup='rate')\nB = data('dotnet.gc.collections',\n    filter=filter('sf_environment', '*') and\n           filter('sf_service', '*') and\n           filter('gc.heap.generation', 'gen2'),\n    rollup='rate')\nC = union(A, B).sum(by=['sf_environment', 'sf_service']).publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
   }, {
     "chart" : {
       "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
+      "created" : 0,
+      "creator" : null,
+      "customProperties" : { },
+      "description" : "Managed exceptions thrown per second across the service.",
+      "id" : "FlqYa-FAcAI",
+      "lastUpdated" : 0,
+      "lastUpdatedBy" : null,
+      "name" : "Managed exception rate",
+      "options" : {
+        "areaChartOptions" : {
+          "showDataMarkers" : false
+        },
+        "axes" : [ {
+          "highWatermark" : null,
+          "highWatermarkLabel" : null,
+          "label" : "Exceptions/sec",
+          "lowWatermark" : null,
+          "lowWatermarkLabel" : null,
+          "max" : null,
+          "min" : null
+        }, {
+          "highWatermark" : null,
+          "highWatermarkLabel" : null,
+          "label" : "",
+          "lowWatermark" : null,
+          "lowWatermarkLabel" : null,
+          "max" : null,
+          "min" : null
+        } ],
+        "axisPrecision" : null,
+        "colorBy" : "Dimension",
+        "defaultPlotType" : "LineChart",
+        "eventPublishLabelOptions" : [ ],
+        "histogramChartOptions" : {
+          "colorThemeIndex" : 16
+        },
+        "includeZero" : false,
+        "legendOptions" : {
+          "fields" : null
+        },
+        "lineChartOptions" : {
+          "showDataMarkers" : false
+        },
+        "noDataOptions" : {
+          "linkText" : null,
+          "linkUrl" : null,
+          "noDataMessage" : "Currently, no data is available for this chart."
+        },
+        "onChartLegendOptions" : {
+          "dimensionInLegend" : "sf_service",
+          "showLegend" : true
+        },
+        "programOptions" : {
+          "disableSampling" : false,
+          "maxDelay" : 0,
+          "minimumResolution" : 0,
+          "timezone" : null
+        },
+        "publishLabelOptions" : [ {
+          "displayName" : "Managed exceptions/sec",
+          "label" : "A",
+          "paletteIndex" : null,
+          "plotType" : null,
+          "valuePrefix" : null,
+          "valueSuffix" : null,
+          "valueUnit" : null,
+          "yAxis" : 0
+        } ],
+        "showEventLines" : false,
+        "stacked" : false,
+        "time" : {
+          "range" : 900000,
+          "rangeEnd" : 0,
+          "type" : "relative"
+        },
+        "type" : "TimeSeriesChart",
+        "unitPrefix" : "Metric"
+      },
+      "packageSpecifications" : "",
+      "programText" : "A = data('process.runtime.dotnet.exceptions.count',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nB = data('dotnet.exceptions',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nunion(A, B).sum(by=['sf_environment', 'sf_service']).publish(label='A')",
+      "relatedDetectorIds" : [ ],
+      "tags" : [ ]
+    }
+  }, {
+    "chart" : {
+      "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
+      "created" : 0,
+      "creator" : null,
+      "customProperties" : { },
+      "description" : "Rate of attempts to acquire a .NET monitor lock while another thread holds it.",
+      "id" : "FlqY4_YAgBE",
+      "lastUpdated" : 0,
+      "lastUpdatedBy" : null,
+      "name" : "Monitor lock contention",
+      "options" : {
+        "areaChartOptions" : {
+          "showDataMarkers" : false
+        },
+        "axes" : [ {
+          "highWatermark" : null,
+          "highWatermarkLabel" : null,
+          "label" : "Contentions/sec",
+          "lowWatermark" : null,
+          "lowWatermarkLabel" : null,
+          "max" : null,
+          "min" : null
+        }, {
+          "highWatermark" : null,
+          "highWatermarkLabel" : null,
+          "label" : "",
+          "lowWatermark" : null,
+          "lowWatermarkLabel" : null,
+          "max" : null,
+          "min" : null
+        } ],
+        "axisPrecision" : null,
+        "colorBy" : "Dimension",
+        "defaultPlotType" : "LineChart",
+        "eventPublishLabelOptions" : [ ],
+        "histogramChartOptions" : {
+          "colorThemeIndex" : 16
+        },
+        "includeZero" : false,
+        "legendOptions" : {
+          "fields" : null
+        },
+        "lineChartOptions" : {
+          "showDataMarkers" : false
+        },
+        "noDataOptions" : {
+          "linkText" : null,
+          "linkUrl" : null,
+          "noDataMessage" : "Currently, no data is available for this chart."
+        },
+        "onChartLegendOptions" : {
+          "dimensionInLegend" : "sf_service",
+          "showLegend" : true
+        },
+        "programOptions" : {
+          "disableSampling" : false,
+          "maxDelay" : 0,
+          "minimumResolution" : 0,
+          "timezone" : null
+        },
+        "publishLabelOptions" : [ {
+          "displayName" : "Lock contention attempts/sec",
+          "label" : "A",
+          "paletteIndex" : null,
+          "plotType" : null,
+          "valuePrefix" : null,
+          "valueSuffix" : null,
+          "valueUnit" : null,
+          "yAxis" : 0
+        } ],
+        "showEventLines" : false,
+        "stacked" : false,
+        "time" : {
+          "range" : 900000,
+          "rangeEnd" : 0,
+          "type" : "relative"
+        },
+        "type" : "TimeSeriesChart",
+        "unitPrefix" : "Metric"
+      },
+      "packageSpecifications" : "",
+      "programText" : "A = data('process.runtime.dotnet.monitor.lock_contention.count',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nB = data('dotnet.monitor.lock_contentions',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='rate')\nunion(A, B).sum(by=['sf_environment', 'sf_service']).publish(label='A')",
+      "relatedDetectorIds" : [ ],
+      "tags" : [ ]
+    }
+  }, {
+    "chart" : {
+      "autoDetectRelatedDetectorIds" : [ ],
+      "chartLinks" : [ ],
       "created" : 0,
       "creator" : null,
       "customProperties" : { },
@@ -4289,7 +4402,7 @@
         "axes" : [ {
           "highWatermark" : null,
           "highWatermarkLabel" : null,
-          "label" : "Count",
+          "label" : "Threads",
           "lowWatermark" : null,
           "lowWatermarkLabel" : null,
           "max" : null,
@@ -4305,7 +4418,7 @@
         } ],
         "axisPrecision" : null,
         "colorBy" : "Dimension",
-        "defaultPlotType" : "ColumnChart",
+        "defaultPlotType" : "LineChart",
         "eventPublishLabelOptions" : [ ],
         "histogramChartOptions" : {
           "colorThemeIndex" : 16
@@ -4323,8 +4436,8 @@
           "noDataMessage" : "Currently, no data is available for this chart."
         },
         "onChartLegendOptions" : {
-          "dimensionInLegend" : null,
-          "showLegend" : false
+          "dimensionInLegend" : "sf_service",
+          "showLegend" : true
         },
         "programOptions" : {
           "disableSampling" : false,
@@ -4333,7 +4446,7 @@
           "timezone" : null
         },
         "publishLabelOptions" : [ {
-          "displayName" : "process.runtime.dotnet.thread_pool.threads.count",
+          "displayName" : "ThreadPool thread count",
           "label" : "A",
           "paletteIndex" : null,
           "plotType" : null,
@@ -4353,93 +4466,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.thread_pool.threads.count', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='average').publish(label='A')",
-      "relatedDetectorIds" : [ ],
-      "tags" : [ ]
-    }
-  }, {
-    "chart" : {
-      "autoDetectRelatedDetectorIds" : [ ],
-      "created" : 0,
-      "creator" : null,
-      "customProperties" : { },
-      "description" : "",
-      "id" : "FlqZG8ZAYA0",
-      "lastUpdated" : 0,
-      "lastUpdatedBy" : null,
-      "name" : "Exceptions",
-      "options" : {
-        "areaChartOptions" : {
-          "showDataMarkers" : false
-        },
-        "axes" : [ {
-          "highWatermark" : null,
-          "highWatermarkLabel" : null,
-          "label" : "Count",
-          "lowWatermark" : null,
-          "lowWatermarkLabel" : null,
-          "max" : null,
-          "min" : null
-        }, {
-          "highWatermark" : null,
-          "highWatermarkLabel" : null,
-          "label" : "",
-          "lowWatermark" : null,
-          "lowWatermarkLabel" : null,
-          "max" : null,
-          "min" : null
-        } ],
-        "axisPrecision" : null,
-        "colorBy" : "Dimension",
-        "defaultPlotType" : "ColumnChart",
-        "eventPublishLabelOptions" : [ ],
-        "histogramChartOptions" : {
-          "colorThemeIndex" : 16
-        },
-        "includeZero" : false,
-        "legendOptions" : {
-          "fields" : null
-        },
-        "lineChartOptions" : {
-          "showDataMarkers" : false
-        },
-        "noDataOptions" : {
-          "linkText" : null,
-          "linkUrl" : null,
-          "noDataMessage" : "Currently, no data is available for this chart."
-        },
-        "onChartLegendOptions" : {
-          "dimensionInLegend" : "exception_type",
-          "showLegend" : true
-        },
-        "programOptions" : {
-          "disableSampling" : false,
-          "maxDelay" : 0,
-          "minimumResolution" : 0,
-          "timezone" : null
-        },
-        "publishLabelOptions" : [ {
-          "displayName" : "process.runtime.dotnet.exceptions.count",
-          "label" : "A",
-          "paletteIndex" : null,
-          "plotType" : null,
-          "valuePrefix" : null,
-          "valueSuffix" : null,
-          "valueUnit" : null,
-          "yAxis" : 0
-        } ],
-        "showEventLines" : false,
-        "stacked" : true,
-        "time" : {
-          "range" : 900000,
-          "rangeEnd" : 0,
-          "type" : "relative"
-        },
-        "type" : "TimeSeriesChart",
-        "unitPrefix" : "Metric"
-      },
-      "packageSpecifications" : "",
-      "programText" : "A = data('process.runtime.dotnet.exceptions.count', filter=filter('sf_environment', '*') and filter('sf_service', '*'), rollup='sum').publish(label='A')",
+      "programText" : "A = data('process.runtime.dotnet.thread_pool.threads.count',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='average')\nB = data('dotnet.thread_pool.thread.count',\n    filter=filter('sf_environment', '*') and filter('sf_service', '*'),\n    rollup='average')\nunion(A, B).sum(by=['sf_environment', 'sf_service']).publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -4937,7 +4964,7 @@
         "row" : 4,
         "width" : 6
       }, {
-        "chartId" : "FlqYa-FAcAI",
+        "chartId" : "HYC7vWEAgAE",
         "column" : 6,
         "height" : 1,
         "row" : 4,
@@ -4961,7 +4988,7 @@
         "row" : 6,
         "width" : 6
       }, {
-        "chartId" : "FlqZG8ZAYA0",
+        "chartId" : "FlqYa-FAcAI",
         "column" : 0,
         "height" : 1,
         "row" : 7,
@@ -4974,7 +5001,7 @@
       "discoveryOptions" : null,
       "eventOverlays" : null,
       "filters" : {
-        "sources" : null,
+        "sources" : [ ],
         "time" : null,
         "variables" : [ {
           "alias" : "Environment",
@@ -4982,7 +5009,7 @@
           "description" : "APM environment name",
           "preferredSuggestions" : [ ],
           "property" : "sf_environment",
-          "propertyMappings" : [ "sf_environment" ],
+          "propertyMappings" : [ "sf_environment", "environment" ],
           "replaceOnly" : true,
           "required" : true,
           "restricted" : false,
@@ -5044,7 +5071,7 @@
       "name" : ".NET runtime metrics",
       "permissions" : null,
       "selectedEventOverlays" : [ ],
-      "tags" : null
+      "tags" : [ ]
     }
   } ],
   "groupExport" : {
@@ -5083,6 +5110,9 @@
       "importOf" : "FgirrpLAgAA",
       "importQualifiers" : [ {
         "filters" : [ ],
+        "metric" : "dotnet.gc.last_collection.heap.size"
+      }, {
+        "filters" : [ ],
         "metric" : "process.runtime.dotnet.gc.heap.size"
       } ],
       "lastUpdated" : 0,
@@ -5092,7 +5122,7 @@
       "teams" : null
     }
   },
-  "hashCode" : -1748268669,
+  "hashCode" : 1778375443,
   "id" : "FjxT94aAcAI",
   "modelVersion" : 1,
   "packageType" : "GROUP"
