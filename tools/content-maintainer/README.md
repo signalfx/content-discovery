@@ -6,7 +6,7 @@ automation. It does not install operating-system tools or Python packages.
 ## Required tools
 
 - Git
-- Python 3 with a repository-local `.venv`
+- Python 3.10 or newer with a repository-local `.venv` (Requests 2.33.0 requires Python 3.10+)
 - `jq`
 - Codex CLI, logged in with `codex login`
 - `glab`, authenticated to `cd.splunkdev.com`
@@ -16,9 +16,9 @@ On macOS, install the command-line dependencies and create the Python
 environment:
 
 ```bash
-brew install jq glab
-python3 -m venv .venv
-.venv/bin/pip install PyYAML requests
+brew install jq glab python@3.11
+"$(brew --prefix python@3.11)/bin/python3.11" -m venv --clear .venv
+.venv/bin/python -m pip install -r requirement.txt
 glab auth login --hostname cd.splunkdev.com
 codex login
 ```
