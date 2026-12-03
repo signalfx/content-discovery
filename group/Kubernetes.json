@@ -2994,7 +2994,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('cpu.utilization', filter=filter('k8s.cluster.name', '*') and filter('k8s.node.name', '*'), rollup='average').mean(by=['k8s.node.name', 'k8s.cluster.name']).publish(label='A')",
+      "programText" : "A = data('cpu.utilization', filter=filter('k8s.cluster.name', '*') and filter('k8s.node.name', '*'), rollup='rate').mean(by=['k8s.node.name', 'k8s.cluster.name']).publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -4029,7 +4029,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('container.cpu.usage').sum(by=['k8s.container.name', 'k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).publish(label='A')\nB = data('container_cpu_utilization', rollup='rate').sum(by=['k8s.container.name', 'k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).scale(0.01).publish(label='B')\nC = combine(B if A is None else A).publish(label='C')\nD = data('container.cpu.time', rollup='rate').sum(by=['k8s.container.name', 'k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).publish(label='D')",
+      "programText" : "A = data('container.cpu.usage').sum(by=['k8s.container.name', 'k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).publish(label='A')\nB = data('container_cpu_utilization', rollup='rate').sum(by=['k8s.container.name', 'k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).scale(0.01).publish(label='B')\nC = combine(B if A is None else A).publish(label='C')\nD = data('container.cpu.time').sum(by=['k8s.container.name', 'k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).publish(label='D')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -13608,7 +13608,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('container.memory.usage', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).publish(label='A', enable=False)\nB = data('k8s.container.memory_limit', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).above(0, inclusive=True).publish(label='B', enable=False)\nC = (A/B*100).top(count=25).publish(label='C')",
+      "programText" : "A = data('container.memory.usage', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).publish(label='A', enable=False)\nB = data('k8s.container.memory_limit', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.node.name', 'k8s.cluster.name', 'k8s.pod.uid']).above(0, inclusive=True).publish(label='B', enable=False)\nC = (A/B).scale(100).top(count=25).publish(label='C')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -13975,7 +13975,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('container.cpu.usage', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.cluster.name', 'k8s.pod.uid', 'k8s.namespace.name']).publish(label='A', enable=False)\nB = data('container_cpu_utilization', filter=filter('k8s.pod.name', '*'), rollup='rate').sum(by=['k8s.pod.name', 'k8s.cluster.name', 'k8s.pod.uid', 'k8s.namespace.name']).scale(0.01).publish(label='B', enable=False)\nC = combine(B if A is None else A).publish(label='C', enable=False)\nD = data('k8s.container.cpu_limit', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.cluster.name', 'k8s.pod.uid', 'k8s.namespace.name']).publish(label='B', enable=False)\nE = ((C*100)/D).top(count=25).publish(label='C')",
+      "programText" : "A = data('container.cpu.usage', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.cluster.name', 'k8s.pod.uid', 'k8s.namespace.name']).publish(label='A', enable=False)\nB = data('container_cpu_utilization', filter=filter('k8s.pod.name', '*'), rollup='rate').sum(by=['k8s.pod.name', 'k8s.cluster.name', 'k8s.pod.uid', 'k8s.namespace.name']).scale(0.01).publish(label='B', enable=False)\nC = combine(B if A is None else A).publish(label='C', enable=False)\nD = data('k8s.container.cpu_limit', filter=filter('k8s.pod.name', '*')).sum(by=['k8s.pod.name', 'k8s.cluster.name', 'k8s.pod.uid', 'k8s.namespace.name']).publish(label='B', enable=False)\nE = (C/D).scale(100).top(count=25).publish(label='C')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -17028,7 +17028,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-        "programText" : "A = data('container_cpu_utilization', rollup='latest').mean(over='1m').count(by=['k8s.cluster.name']).publish(label='A')\nB = data('container.cpu.time', rollup='latest').mean(over='1m').count(by=['k8s.cluster.name']).publish(label='B')\nC = (A+B).publish(label='C', enable=False)",
+      "programText" : "A = data('container_cpu_utilization', rollup='latest').mean(over='1m').count(by=['k8s.cluster.name']).publish(label='A')\nB = data('container.cpu.time', rollup='latest').mean(over='1m').count(by=['k8s.cluster.name']).publish(label='B')\nC = (A+B).publish(label='C', enable=False)",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -17825,7 +17825,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('cpu.utilization', rollup='average').mean(by=['k8s.cluster.name']).publish(label='A')",
+      "programText" : "A = data('cpu.utilization', rollup='rate').mean(by=['k8s.cluster.name']).publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -21380,24 +21380,6 @@
           "timezone" : null
         },
         "publishLabelOptions" : [ {
-          "displayName" : "Filesystem usage by containers",
-          "label" : "A",
-          "paletteIndex" : null,
-          "plotType" : null,
-          "valuePrefix" : null,
-          "valueSuffix" : null,
-          "valueUnit" : "Byte",
-          "yAxis" : 0
-        }, {
-          "displayName" : "Minimum",
-          "label" : "B",
-          "paletteIndex" : 14,
-          "plotType" : null,
-          "valuePrefix" : null,
-          "valueSuffix" : null,
-          "valueUnit" : "Byte",
-          "yAxis" : 0
-        }, {
           "displayName" : "P10",
           "label" : "C",
           "paletteIndex" : 15,
@@ -21425,15 +21407,6 @@
           "valueUnit" : "Byte",
           "yAxis" : 0
         }, {
-          "displayName" : "Maximum",
-          "label" : "F",
-          "paletteIndex" : 7,
-          "plotType" : null,
-          "valuePrefix" : null,
-          "valueSuffix" : null,
-          "valueUnit" : "Byte",
-          "yAxis" : 0
-        }, {
           "displayName" : "Mean",
           "label" : "G",
           "paletteIndex" : 6,
@@ -21454,7 +21427,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('container.filesystem.usage', filter=filter('k8s.cluster.name', '*')).sum(by=['k8s.container.name', 'container.id', 'k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.name', 'k8s.pod.uid']).publish(label='A', enable=False)\nB = (A).min().publish(label='B', enable=False)\nC = (A).percentile(pct=10).publish(label='C')\nD = (A).percentile(pct=50).publish(label='D')\nE = (A).percentile(pct=90).publish(label='E')\nF = (A).max().publish(label='F', enable=False)\nG = (A).mean().publish(label='G')",
+      "programText" : "C = data('container.filesystem.usage', filter=filter('k8s.cluster.name', '*')).sum(by=['k8s.container.name', 'container.id', 'k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.name', 'k8s.pod.uid']).percentile(pct=10).publish(label='C')\nD = data('container.filesystem.usage', filter=filter('k8s.cluster.name', '*')).sum(by=['k8s.container.name', 'container.id', 'k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.name', 'k8s.pod.uid']).percentile(pct=50).publish(label='D')\nE = data('container.filesystem.usage', filter=filter('k8s.cluster.name', '*')).sum(by=['k8s.container.name', 'container.id', 'k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.name', 'k8s.pod.uid']).percentile(pct=90).publish(label='E')\nG = data('container.filesystem.usage', filter=filter('k8s.cluster.name', '*')).sum(by=['k8s.container.name', 'container.id', 'k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.name', 'k8s.pod.uid']).mean().publish(label='G')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -24954,7 +24927,7 @@
         "unitPrefix" : "Metric"
       },
       "packageSpecifications" : "",
-      "programText" : "A = data('container_cpu_utilization').sum(by=['k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.uid', 'container.id']).sum(over=Args.get('ui.dashboard_window', '15m')).count().publish(label='A')",
+      "programText" : "A = data('container_cpu_utilization', rollup='latest').sum(by=['k8s.cluster.name', 'k8s.namespace.name', 'k8s.pod.uid', 'container.id']).sum(over=Args.get('ui.dashboard_window', '15m')).count().publish(label='A')",
       "relatedDetectorIds" : [ ],
       "tags" : [ ]
     }
@@ -30734,7 +30707,7 @@
       "teams" : null
     }
   },
-  "hashCode" : -829244241,
+  "hashCode" : -828916595,
   "id" : "DiVWf-iAgAA",
   "modelVersion" : 1,
   "packageType" : "GROUP"
